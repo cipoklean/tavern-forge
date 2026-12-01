@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/assets/logo-lockup.png" alt="Tavern Forge" width="640" />
+</p>
+
 # Tavern Forge
 
 A GRC1155-compatible multi-token package for Gno.land, and a small crafting realm that runs on it.
