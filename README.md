@@ -13,7 +13,7 @@ A GRC1155-compatible multi-token package for Gno.land, and a small crafting real
 - **Demo realm:** `gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1`: Gather, Craft, Transfer, delegated TransferFrom, leaderboard, inventory pages. v1 supersedes `forge/v0`: it fixes Craft action-link pre-fill and adds `TransferFrom` / `BatchTransferFrom` + `Token()`.
 - **Live:** [grc1155/v0 on gnoweb](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0) — `live` on Onyx, addpkg height 1,402,513 · [forge/v0 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0) — `live` on Onyx, addpkg height 1,408,069 · [forge/v1 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1) — `live` on Onyx, addpkg height 1,778,484
 - **Docs & starter:** [library README (IGRC1155 diff, #6202 answers, cursor guide)](./grc1155/v0/README.md) · [adopter starter realm](./examples/tavern-tickets/README.md) · [upstream issue #6202](https://github.com/gnolang/gno/issues/6202)
-- **Demo video:** <!-- TODO-VERIFY: demo video link -->
+- **Demo video:** [Tavern Forge demo on YouTube](https://youtu.be/CEVk-mZBn3I) (3:29, every transaction shown is real on Onyx: gather, craft, transfer, approve, delegated `TransferFrom`)
 
 ---
 
