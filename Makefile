@@ -1,4 +1,4 @@
-# Gnome Tavern — dev, test, deploy and demo helpers.
+# Gnome Tavern: dev, test, deploy and demo helpers.
 # Run from the project root. Testnet deploys prompt for the gnokey password.
 
 SHELL := /usr/bin/env bash

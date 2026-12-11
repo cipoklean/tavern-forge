@@ -11,7 +11,7 @@ A GRC1155-compatible multi-token package for Gno.land, and a small crafting real
 - **Track / goal:** Gnome Tavern hackathon (DoraHacks, Gno.land). Live on Gno.land testnet Onyx (`onyx-1`).
 - **Library:** `gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0`: multi-token ledger, capability tellers, real events, per-token URI and supply, cursor and offset enumeration.
 - **Demo realm:** `gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1`: Gather, Craft, Transfer, delegated TransferFrom, leaderboard, inventory pages. v1 supersedes `forge/v0`: it fixes Craft action-link pre-fill and adds `TransferFrom` / `BatchTransferFrom` + `Token()`.
-- **Live:** [grc1155/v0 on gnoweb](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0) — `live` on Onyx, addpkg height 1,402,513 · [forge/v0 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0) — `live` on Onyx, addpkg height 1,408,069 · [forge/v1 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1) — `live` on Onyx, addpkg height 1,778,484
+- **Live:** [grc1155/v0 on gnoweb](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0): `live` on Onyx, addpkg height 1,402,513 · [forge/v0 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0): `live` on Onyx, addpkg height 1,408,069 · [forge/v1 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1): `live` on Onyx, addpkg height 1,778,484
 - **Docs & starter:** [library README (IGRC1155 diff, #6202 answers, cursor guide)](./grc1155/v0/README.md) · [adopter starter realm](./examples/tavern-tickets/README.md) · [upstream issue #6202](https://github.com/gnolang/gno/issues/6202)
 - **Demo video:** [Tavern Forge demo on YouTube](https://youtu.be/CEVk-mZBn3I) (3:29, every transaction shown is real on Onyx: gather, craft, transfer, approve, delegated `TransferFrom`)
 
@@ -30,7 +30,7 @@ Facts below come from [gnolang/gno#6202](https://github.com/gnolang/gno/issues/6
   5. It has a single global URI and no per-token supply or enumeration.
 - **It cannot be fixed in place.** `p/nt` paths cannot be added after genesis without a hardfork ([#6202](https://github.com/gnolang/gno/issues/6202)). A working GRC1155 has to live under a user namespace.
 
-Games, collectibles, tickets, and in-game resources all need many fungible and non-fungible ids under one contract. `grc1155/v0` resolves gaps 1, 3, 4, and 5 directly and deliberately omits the stubbed `Safe*` methods (gap 2) rather than faking receiver acceptance — see the [method-by-method comparison against `IGRC1155` and direct answers to #6202](./grc1155/v0/README.md#comparison-with-the-quarantined-pntgrc1155).
+Games, collectibles, tickets, and in-game resources all need many fungible and non-fungible ids under one contract. `grc1155/v0` resolves gaps 1, 3, 4, and 5 directly and deliberately omits the stubbed `Safe*` methods (gap 2) rather than faking receiver acceptance. See the [method-by-method comparison against `IGRC1155` and direct answers to #6202](./grc1155/v0/README.md#comparison-with-the-quarantined-pntgrc1155).
 
 ---
 
@@ -129,7 +129,7 @@ The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft
    `shield` (1 ingot + 3 wood) works the same way.
    On the home page, the **Craft ingot / sword / shield** links open the call form with the recipe already filled in.
 5. **View inventory:** open `https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1:inv/<your-address>`. Items are listed by display name and link to their `:item/<id>` pages.
-6. **Transfer:** send loot to another address — one stack with `Transfer`, several with `BatchTransfer` (comma-separated `ids` and `amounts`):
+6. **Transfer:** send loot to another address, one stack with `Transfer` or several with `BatchTransfer` (comma-separated `ids` and `amounts`):
    ```sh
    gnokey maketx call -pkgpath gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1 \
      -func Transfer -args <their-address> -args sword -args 1 \
@@ -178,7 +178,7 @@ Measured on the `grc1155/v0` package with `gno version: master.1+70e39c2`:
 - **Size:** 1,141 lines of deployed library Gno (`token.gno` 776, `tellers.gno` 205, `types.gno` 160), 1,951 lines of library tests; `forge/v1` is 573 lines of realm Gno (`forge.gno` 377, `render.gno` 196) + 433 lines of tests (`forge_test.gno` 370, `delegated_realm_filetest.gno` 63); `examples/tavern-tickets` is 124 lines + 58 lines of tests.
 - **Bounds:** `MaxBatchSize` 64, `MaxTokenIDLen` 64, `MaxURILen` 256, `MaxNameLen` 64, `MaxSymbolLen` 11, and enumeration page size 50.
 - **Gameplay gas** (measured on local gnodev against `forge/v1`, `GAS USED` from `gnokey maketx call`): Gather 8.75M–9.88M, Craft ingot 11.03M, Craft sword 12.39M, Transfer 8.67M, SetApprovalForAll 7.19M, delegated TransferFrom 9.14M. The quickstart's `-gas-wanted 20000000` covers the largest with ~60% headroom.
-- **Deployment:** `grc1155/v0` is `live` on Onyx — addpkg at height 1,402,513, tx `rub+pZWMnmS0w+i1ZmvA/uoAmnI8kxOBHFIw2J+6LCw=`, gas used 147,439,491, approved by the testnet approver about an hour after submission; all `.gno` files in `grc1155/v0/` match on-chain byte-for-byte. `forge/v0` was submitted at height 1,408,069 (tx `xp3IcT1yvnm/+Xlu86IaMh98vRQit+TWMCmJ21FIzc8=`, gas used 37,861,420) and went `live` about an hour after submission. `forge/v1` went `live` at addpkg height 1,778,484; its deployed `.gno` files match the repo byte-for-byte, and it was seeded on Onyx (sword crafted, wood transferred to a second player). A `hello` realm in this namespace has reported `live` since height 1,397,552.
+- **Deployment:** `grc1155/v0` is `live` on Onyx (addpkg at height 1,402,513, tx `rub+pZWMnmS0w+i1ZmvA/uoAmnI8kxOBHFIw2J+6LCw=`, gas used 147,439,491, approved by the testnet approver about an hour after submission); all `.gno` files in `grc1155/v0/` match on-chain byte-for-byte. `forge/v0` was submitted at height 1,408,069 (tx `xp3IcT1yvnm/+Xlu86IaMh98vRQit+TWMCmJ21FIzc8=`, gas used 37,861,420) and went `live` about an hour after submission. `forge/v1` went `live` at addpkg height 1,778,484; its deployed `.gno` files match the repo byte-for-byte, and it was seeded on Onyx (sword crafted, wood transferred to a second player). A `hello` realm in this namespace has reported `live` since height 1,397,552.
 
 ---
 
@@ -192,7 +192,7 @@ tavern-forge/
 ├── gnowork.toml                  # gno workspace root
 ├── .gitignore
 ├── docs/assets/                  # logo and brand assets
-├── grc1155/v0/                   # p/.../grc1155/v0 — the library (live on Onyx)
+├── grc1155/v0/                   # p/.../grc1155/v0: the library (live on Onyx)
 │   ├── README.md                 # IGRC1155 comparison, #6202 answers, HoldingsAfter guide
 │   ├── gnomod.toml
 │   ├── types.gno                 # Teller, Extension, Token, PrivateLedger, errors, limits
@@ -210,12 +210,12 @@ tavern-forge/
 ├── grc1155testhome/              # test-only "home" realm for the attack filetests (never deployed)
 │   ├── gnomod.toml
 │   └── grc1155testhome.gno
-├── forge/v0/                     # r/.../forge/v0 — initial deployed realm (preserved unmodified)
+├── forge/v0/                     # r/.../forge/v0: initial deployed realm (preserved unmodified)
 │   ├── gnomod.toml
 │   ├── forge.gno
 │   ├── render.gno
 │   └── forge_test.gno
-├── forge/v1/                     # r/.../forge/v1 — fixed Craft links, TransferFrom, Token() getter
+├── forge/v1/                     # r/.../forge/v1: fixed Craft links, TransferFrom, Token() getter
 │   ├── gnomod.toml
 │   ├── forge.gno                 # Gather, Craft, Transfer*, BatchTransfer*, SetApprovalForAll, Token, RenownOf
 │   ├── render.gno                # home, item/<id>, inv/<address> pages (&recipeID= links)

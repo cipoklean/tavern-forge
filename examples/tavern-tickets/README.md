@@ -1,4 +1,4 @@
-# Tavern Tickets — Minimal `grc1155/v0` Starter Realm
+# Tavern Tickets: Minimal `grc1155/v0` Starter Realm
 
 A ~120-line copy-paste template for any Gno realm that needs multi-token passes, badges, tickets, or rewards on top of the already-live `grc1155/v0` library on Onyx.
 

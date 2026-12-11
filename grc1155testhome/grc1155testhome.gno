@@ -1,5 +1,5 @@
 // Package grc1155testhome is test scaffolding for the grc1155 attack
-// filetests — never deployed. It plays the "home" realm that owns a token
+// filetests and is never deployed. It plays the "home" realm that owns a token
 // while each filetest's own PKGPATH realm plays the attacker: only a real
 // cross-realm call can produce a cur whose PkgPath differs from the token's
 // origRealm, which is the only way ErrForeignCallerTeller is reachable.
@@ -22,8 +22,8 @@ func Mint(_ realm, to address, tid grc1155.TokenID, amount int64) error {
 	return ledger.Mint(to, tid, amount)
 }
 
-// Token publishes the exported read surface — all a foreign realm can ever
-// legitimately obtain.
+// Token publishes the exported read surface, which is all a foreign realm can
+// ever legitimately obtain.
 func Token(_ realm) *grc1155.Token { return token }
 
 // CallerTeller hands out the frame-relative teller; guardHome is what keeps

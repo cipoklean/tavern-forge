@@ -1,10 +1,10 @@
-# grc1155 — a GRC1155-compatible multi-token package for Gno.land
+# grc1155: a GRC1155-compatible multi-token package for Gno.land
 
 `gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0` is a
 multi-token (ERC1155-style) token package for Gno.land realms. One `Token`
 issues many `TokenID`s, each with its own balance, total supply, and optional
 URI override, and movements go through capability `Teller`s rather than raw
-caller identity — the same security model as `gno.land/p/nt/grc721/v0`,
+caller identity. This is the same security model as `gno.land/p/nt/grc721/v0`,
 extended to batches.
 
 *(All `.gno` files in this directory match the deployed Onyx package
@@ -15,7 +15,7 @@ byte-for-byte; README revisions live in the repository.)*
 `examples/quarantined/gno.land/p/nt/grc1155/v0` (issue
 [gnolang/gno#6202](https://github.com/gnolang/gno/issues/6202)) has five
 documented gaps. This package resolves four directly and intentionally omits
-the stubbed `Safe*` receiver-acceptance methods rather than faking them — so
+the stubbed `Safe*` receiver-acceptance methods rather than faking them, so
 it is **not** drop-in interface-compatible with the quarantined `IGRC1155`.
 
 ### Gap-by-gap summary
@@ -66,7 +66,7 @@ concrete adoption questions. Based on building and running Tavern Forge on Onyx:
    owning a slightly different package. User-namespace deployment is a pragmatic
    bridge while `p/nt` requires a governance/hardfork slot.
 5. **Existing interface soon vs. redesigned standard later?** **Redesigned
-   later** — specifically adopting the `p/nt/grc721/v0` Teller model, real
+   later**, specifically one adopting the `p/nt/grc721/v0` Teller model, real
    `chain.Emit` events, and metadata/enumeration from day one. Graduating the
    quarantined `unsafe.OriginCaller()` interface just to land sooner would lock
    an insecure auth model into a canonical path.
@@ -126,7 +126,7 @@ own address), and `ImpersonateTeller` (admin-grade, ledger-holder only).
 `HoldingsOf(owner, offset, limit)` restarts at the owner's first AVL key and
 skips `offset` entries on each call, so walking a large inventory with fixed
 offset pages costs `O(n^2)` overall. Use `HoldingsAfter(owner, after, limit)`
-instead — it seeks directly past `owner:after` in `O(log n + page)` time:
+instead. It seeks directly past `owner:after` in `O(log n + page)` time:
 
 ```go
 var allIDs []grc1155.TokenID
@@ -150,7 +150,7 @@ for {
 ## Identity, input guards, and regression tests
 
 - `Token.ID()` is `pkgPath + "." + symbol` with no per-creation
-  discriminator — a realm must not create two tokens with the same symbol,
+  discriminator, so a realm must not create two tokens with the same symbol,
   or their IDs collide in indexers and registries.
 - **Lowercase Bech32 only:** write paths enforce `addr.IsValid()` and
   canonical lowercase spelling so tokens can never be stranded under an
@@ -164,14 +164,14 @@ Deployed regression tests covering these three invariants in
 [`token_test.gno`](./token_test.gno)
 ([on Onyx](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0$source&file=token_test.gno)):
 
-- `TestHoldingsAfter` — cursor paging, invalid cursor rejection, page-size clamping
-- `TestUppercaseAddressRejected` — uppercase Bech32 rejected across mint, burn, transfer, batch, and approval
-- `TestURIRejectsUnvalidatedID` — invalid/markdown-bearing IDs yield `""`
+- `TestHoldingsAfter`: cursor paging, invalid cursor rejection, page-size clamping
+- `TestUppercaseAddressRejected`: uppercase Bech32 rejected across mint, burn, transfer, batch, and approval
+- `TestURIRejectsUnvalidatedID`: invalid/markdown-bearing IDs yield `""`
 
 ## Events
 
 Every state change emits via `chain.Emit`. `TransferSingle`/`TransferBatch`
-carry EIP-1155 attributes — `token`, `operator`, `from`, `to`, `id`/`ids`,
+carry EIP-1155 attributes: `token`, `operator`, `from`, `to`, `id`/`ids`,
 `value`/`values` (batch ids and values comma-joined). `operator` is the
 spender for `TransferFrom`/`BatchTransferFrom` and empty for mint/burn,
 which have no spender. `Mint`/`MintBatch` emit with empty `from`,
@@ -184,12 +184,12 @@ the default template. A batch that returns an error emits nothing.
 - **No `Safe*` functions.** EIP-1155's receiver-acceptance check
   (`onERC1155Received`) needs a registry of receiver contracts; providing a
   "safe" alias without one would imply safety that does not exist.
-- **No per-token approvals.** EIP-1155 has none either — operator approval
+- **No per-token approvals.** EIP-1155 has none either; operator approval
   (`SetApprovalForAll`) covers all token ids.
 
 ## Import footprint
 
 Deployed imports: `gno.land/p/nt/avl/v0` plus stdlibs (`chain`,
 `math/overflow`, `strconv`, `strings`, `errors`). No `ufmt`, no `seqid`, no
-other `/p/` or `/r/` packages — the transitive closure stays minimal so
+other `/p/` or `/r/` packages. The transitive closure stays minimal, so
 chain-level package approval stays cheap.
