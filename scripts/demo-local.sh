@@ -32,8 +32,9 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 NS="g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m"
+FORGE_VER="${FORGE_VER:-v1}"
 HELLO="gno.land/r/$NS/hello"
-FORGE="gno.land/r/$NS/forge/v0"
+FORGE="gno.land/r/$NS/forge/$FORGE_VER"
 
 KEYHOME="${KEYHOME:-/tmp/gnodev-keys}"
 LOG="${LOG:-/tmp/gnodev-demo.log}"
@@ -43,9 +44,9 @@ COOLDOWN_MAX_BLOCKS="${COOLDOWN_MAX_BLOCKS:-15}"
 PAUSE="${PAUSE:-0}"
 BOOT_TIMEOUT="${BOOT_TIMEOUT:-180}"
 
-RPC_ADDR="127.0.0.1:26657"
+RPC_ADDR="${RPC_ADDR:-127.0.0.1:26657}"
 RPC_URL="http://$RPC_ADDR"
-WEB="http://127.0.0.1:8888"
+WEB="${WEB:-http://127.0.0.1:8888}"
 CHAIN_ID="dev"
 GAS_FEE="1000000ugnot"
 GAS_WANTED="50000000"
@@ -280,22 +281,33 @@ render "/r/$NS/hello"
 
 # ================================================================ FORGE
 # Interface (crossing funcs, cur realm first):
-#   Gather()  Craft(recipe string: ingot|sword|shield)
+#   Gather()  Craft(recipeID string: ingot|sword|shield)
 #   Transfer(to address, id string, amount int64)
+#   TransferFrom(from address, to address, id string, amount int64)
 #   BatchTransfer(to address, ids string, amounts string)
-# Render paths: ""  and  "inv/<addr>"
+#   BatchTransferFrom(from address, to address, ids string, amounts string)
+#   SetApprovalForAll(operator address, approved bool)
+# Render paths: ""  "item/<id>"  and  "inv/<addr>"
 # ================================================================
-if [ ! -f "$ROOT/forge/v0/gnomod.toml" ]; then
-  step "FORGE SECTION SKIPPED: $ROOT/forge/v0 does not exist yet"
+if [ ! -f "$ROOT/forge/$FORGE_VER/gnomod.toml" ]; then
+  step "FORGE SECTION SKIPPED: $ROOT/forge/$FORGE_VER does not exist yet"
   exit 0
 fi
-if ! curl -fs -o /dev/null -H 'Accept: text/markdown' "$WEB/r/$NS/forge/v0"; then
+if ! curl -fs -o /dev/null -H 'Accept: text/markdown' "$WEB/r/$NS/forge/$FORGE_VER"; then
   tail -n 30 "$LOG" >&2
   die "forge realm $FORGE does not render on gnodev (see $LOG)"
 fi
 
 step "Forge home page (before)"
-render "/r/$NS/forge/v0"
+render "/r/$NS/forge/$FORGE_VER"
+
+step "Verify Craft action link pre-fills recipeID=sword in gnoweb"
+HELP_HTML="$(curl -fsS "$WEB/r/$NS/forge/$FORGE_VER\$help&func=Craft&recipeID=sword")"
+if printf '%s' "$HELP_HTML" | grep -q 'value="sword"'; then
+  echo "  OK: gnoweb Craft form pre-fills recipeID=sword"
+else
+  die "gnoweb Craft help page did not pre-fill recipeID=sword"
+fi
 
 step "Forge: Gather"
 gather
@@ -309,13 +321,29 @@ craft sword
 step "Forge: Transfer 1 $TRANSFER_ID to bob ($B_ADDR)"
 tx "Transfer" "$FORGE" Transfer "$B_ADDR" "$TRANSFER_ID" 1
 
+step "Forge: Delegated TransferFrom (test1 approves bob, bob moves 1 wood)"
+printf '\n' | gnokey maketx send \
+  -to "$B_ADDR" -send 5000000ugnot \
+  -gas-fee "$GAS_FEE" -gas-wanted 2000000 \
+  -chainid "$CHAIN_ID" -remote "$RPC_ADDR" \
+  -home "$KEYHOME" -insecure-password-stdin test1 >/dev/null 2>&1 ||
+  die "funding bob on gnodev failed"
+tx "SetApprovalForAll" "$FORGE" SetApprovalForAll "$B_ADDR" true
+if gk_call test bob "$FORGE" TransferFrom "$A_ADDR" "$B_ADDR" wood 1; then
+  echo "  bob TransferFrom(test1 -> bob, wood, 1) OK"
+  show_ok
+else
+  show_err
+  die "delegated TransferFrom failed"
+fi
+
 step "Forge home page (after)"
-render "/r/$NS/forge/v0"
+render "/r/$NS/forge/$FORGE_VER"
 
 step "test1 inventory"
-render "/r/$NS/forge/v0:inv/$A_ADDR"
+render "/r/$NS/forge/$FORGE_VER:inv/$A_ADDR"
 
 step "bob inventory"
-render "/r/$NS/forge/v0:inv/$B_ADDR"
+render "/r/$NS/forge/$FORGE_VER:inv/$B_ADDR"
 
 step "Demo complete"

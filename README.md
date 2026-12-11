@@ -6,13 +6,13 @@
 
 A GRC1155-compatible multi-token package for Gno.land, and a small crafting realm that runs on it.
 
-> GRC1155 is the only common token standard without a usable package on Gno mainnet: the canonical `p/nt/grc1155` sits in `examples/quarantined`, and `p/nt` paths cannot be added after genesis without a hardfork. This project ships a replacement under its own namespace, `grc1155/v0`, built on the GRC721 v0 Teller/PrivateLedger capability model. It also ships **Tavern Forge** (`forge/v0`, symbol `FORGE`), a realm where players gather materials, craft items, and trade them, so the package is exercised on testnet.
+> GRC1155 is the only common token standard without a usable package on Gno mainnet: the canonical `p/nt/grc1155` sits in `examples/quarantined`, and `p/nt` paths cannot be added after genesis without a hardfork. This project ships a replacement under its own namespace, `grc1155/v0`, built on the GRC721 v0 Teller/PrivateLedger capability model. It also ships **Tavern Forge** (`forge/v0` live, `forge/v1` ready for deploy, symbol `FORGE`), a realm where players gather materials, craft items, and trade them, plus a minimal starter realm (`examples/tavern-tickets`) for teams adopting the library.
 
 - **Track / goal:** Gnome Tavern hackathon (DoraHacks, Gno.land). Live on Gno.land testnet Onyx (`onyx-1`).
-- **Library:** `gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0`: multi-token ledger, capability tellers, real events, per-token URI and supply, paged enumeration.
-- **Demo realm:** `gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0`: Gather, Craft, Transfer, leaderboard, inventory pages.
-- **Live:** [grc1155/v0 on gnoweb](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0) — `live` on Onyx, addpkg height 1,402,513 · [forge/v0 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0) — `live` on Onyx, addpkg height 1,408,069
-- **Docs:** [library README](./grc1155/v0/README.md) · [upstream issue #6202](https://github.com/gnolang/gno/issues/6202)
+- **Library:** `gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0`: multi-token ledger, capability tellers, real events, per-token URI and supply, cursor and offset enumeration.
+- **Demo realm:** `gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1` (`forge/v0` live on Onyx; `forge/v1` fixes Craft action-link pre-fill and adds `TransferFrom` / `BatchTransferFrom` + `Token()`).
+- **Live:** [grc1155/v0 on gnoweb](https://latest.testnets.gno.land/p/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/grc1155/v0) — `live` on Onyx, addpkg height 1,402,513 · [forge/v0 on gnoweb](https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0) — `live` on Onyx, addpkg height 1,408,069 · `forge/v1` — built & verified locally, awaiting Onyx deploy
+- **Docs & starter:** [library README (IGRC1155 diff, #6202 answers, cursor guide)](./grc1155/v0/README.md) · [adopter starter realm](./examples/tavern-tickets/README.md) · [upstream issue #6202](https://github.com/gnolang/gno/issues/6202)
 - **Demo video:** <!-- TODO-VERIFY: demo video link -->
 
 ---
@@ -30,7 +30,7 @@ Facts below come from [gnolang/gno#6202](https://github.com/gnolang/gno/issues/6
   5. It has a single global URI and no per-token supply or enumeration.
 - **It cannot be fixed in place.** `p/nt` paths cannot be added after genesis without a hardfork ([#6202](https://github.com/gnolang/gno/issues/6202)). A working GRC1155 has to live under a user namespace.
 
-Games, collectibles, tickets, and in-game resources all need many fungible and non-fungible ids under one contract. This package gives Gno realms that, using the same security model as `gno.land/p/nt/grc721/v0`.
+Games, collectibles, tickets, and in-game resources all need many fungible and non-fungible ids under one contract. `grc1155/v0` resolves gaps 1, 3, 4, and 5 directly and deliberately omits the stubbed `Safe*` methods (gap 2) rather than faking receiver acceptance — see the [method-by-method comparison against `IGRC1155` and direct answers to #6202](./grc1155/v0/README.md#comparison-with-the-quarantined-pntgrc1155).
 
 ---
 
@@ -98,7 +98,7 @@ Games, collectibles, tickets, and in-game resources all need many fungible and n
 | Forge leaderboard | `forge/v0` | Renown: ingot 1, sword 3, shield 3. |
 | Forge `Render` | `forge/v0` | Home page with clickable actions, `:item/<id>` pages, and `:inv/<address>` inventory showing items by display name. |
 
-The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft(cur, recipe string)`, `Transfer(cur, to address, id string, amount int64)`, `BatchTransfer(cur, to address, ids string, amounts string)` (comma-separated), and `SetApprovalForAll(cur, operator address, approved bool)`. Gather and Craft accept direct user calls only.
+The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft(cur, recipeID string)`, `Transfer(cur, to address, id string, amount int64)`, `BatchTransfer(cur, to address, ids string, amounts string)` (comma-separated), and `SetApprovalForAll(cur, operator address, approved bool)`. `forge/v1` also adds `TransferFrom(cur, from, to address, id string, amount int64)`, `BatchTransferFrom(cur, from, to address, ids, amounts string)`, and read getters `Token() *grc1155.Token` and `RenownOf(addr address) int64` for cross-realm composability via `RealmTeller`. Gather and Craft accept direct user calls only.
 
 ---
 
@@ -127,6 +127,7 @@ The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft
    # then the same with: -func Craft -args sword
    ```
    `shield` (1 ingot + 3 wood) works the same way.
+   *Note on `forge/v0` action links:* the deployed `forge/v0` Craft links pass `recipe=` while the function parameter is `recipeID`, so the gnoweb form opens with an empty `recipeID` box — type `ingot` / `sword` / `shield` into the box or use the `-func Craft -args sword` command above. `forge/v1` fixes the links to `&recipeID=`.
 5. **View inventory:** open `https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0:inv/<your-address>`. Items are listed by display name and link to their `:item/<id>` pages.
 6. **Transfer:** send loot to another address — one stack with `Transfer`, several with `BatchTransfer` (comma-separated `ids` and `amounts`):
    ```sh
@@ -136,13 +137,13 @@ The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft
      -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443 -broadcast mykey
    # BatchTransfer example: -func BatchTransfer -args <their-address> -args wood,ore -args 2,1
    ```
-   `SetApprovalForAll` (`-args <operator-address> -args true`) lets an operator move your items. The leaderboard updates from crafted renown.
+   *Note on approvals:* `SetApprovalForAll` (`-args <operator-address> -args true`) records operator approval on-chain, but `forge/v0` only exposes self-debiting `Transfer`/`BatchTransfer` and keeps `token` unexported, so an approved operator cannot debit another player on `v0`. `forge/v1` adds `TransferFrom` / `BatchTransferFrom` (for approved operators) and `Token()` (for foreign realms using `RealmTeller`). The leaderboard updates from crafted renown.
 
 ### Locally (no testnet needed)
 
 1. Install the toolchain from gno master (see [Local Development & Verification](#local-development--verification)).
-2. `make dev` starts `gnodev local` with both packages loaded. gnoweb is at <http://127.0.0.1:8888/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0>.
-3. `make demo` runs `scripts/demo-local.sh`, which scripts the full Gather → Craft → Transfer loop against the local gnodev node.
+2. `make dev` starts `gnodev local` with all packages loaded (`grc1155/v0`, `forge/v0`, `forge/v1`, `examples/tavern-tickets`, `hello`). gnoweb is at <http://127.0.0.1:8888/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v1>.
+3. `make demo` runs `scripts/demo-local.sh`, which verifies the pre-filled `Craft&recipeID=sword` gnoweb form and runs the full Gather → Craft → Transfer → SetApprovalForAll → delegated `TransferFrom` loop against the local gnodev node. (Override `WEB=http://127.0.0.1:18888` if port 8888 is already in use.)
 
 ---
 
@@ -164,8 +165,8 @@ The forge's crossing functions all take `cur realm` first: `Gather(cur)`, `Craft
 
 Measured on the `grc1155/v0` package with `gno version: master.1+70e39c2`:
 
-- **Tests:** `gno test -v ./...` in `grc1155/v0` passes everything: **35 top-level unit tests** (25 in `token_test.gno`, 10 in `tellers_test.gno`), **149 subtests**, and **6 filetests**. `forge/v0` adds **6 top-level tests** with no subtests or filetests. 0 failures, about 2.5 s per package.
-- **Attack filetests:** four of the six filetests are adversarial. They run cross-realm against the `grc1155testhome` scaffold realm:
+- **Tests:** `gno test -v ./...` in `grc1155/v0` passes everything: **35 top-level unit tests** (25 in `token_test.gno`, 10 in `tellers_test.gno`), **149 subtests**, and **6 filetests**. `forge/v0` adds **6 top-level tests**; `forge/v1` adds **7 top-level tests** plus **1 cross-realm composability filetest** (`delegated_realm_filetest.gno`, exercising `forge.Token().RealmTeller` approval/revocation); `examples/tavern-tickets` adds **1 end-to-end test**. 0 failures.
+- **Attack filetests:** four of the six library filetests are adversarial. They run cross-realm against the `grc1155testhome` scaffold realm:
   - `attack_forged_teller` (embedding forgery vs `IsCanonicalTeller`)
   - `attack_leaked_teller` (exported `CallerTeller` used from a foreign realm → `ErrForeignCallerTeller`)
   - `attack_spoofed_realm` (stale or foreign `realm` value → `ErrSpoofedRealm`)
@@ -173,10 +174,10 @@ Measured on the `grc1155/v0` package with `gno version: master.1+70e39c2`:
 
   The other two are `batch_atomicity` and `events`.
 - **Import footprint (deployed files):** the library has one `/p/` dependency, `gno.land/p/nt/avl/v0`, plus stdlibs `chain`, `errors`, `math/overflow`, `strconv`, `strings`. The forge adds only `grc1155/v0` itself, so the transitive `/p/` closure of both packages is exactly those two. Test-only imports are `p/nt/testutils/v0`, `p/nt/uassert/v0`, `p/nt/urequire/v0`, and `testing`.
-- **Size:** 1,141 lines of deployed library Gno (`token.gno` 776, `tellers.gno` 205, `types.gno` 160), 1,951 lines of library tests, and 855 lines of forge code (`forge.gno` 341, `render.gno` 190, `forge_test.gno` 324).
+- **Size:** 1,141 lines of deployed library Gno (`token.gno` 776, `tellers.gno` 205, `types.gno` 160), 1,951 lines of library tests; `forge/v1` is 573 lines of realm Gno (`forge.gno` 377, `render.gno` 196) + 433 lines of tests (`forge_test.gno` 370, `delegated_realm_filetest.gno` 63); `examples/tavern-tickets` is 124 lines + 58 lines of tests.
 - **Bounds:** `MaxBatchSize` 64, `MaxTokenIDLen` 64, `MaxURILen` 256, `MaxNameLen` 64, `MaxSymbolLen` 11, and enumeration page size 50.
-- **Gameplay gas** (measured on local gnodev, `GAS USED` from `gnokey maketx call`): Gather 8.70M–9.82M, Craft ingot 10.97M, Craft sword 12.34M, Transfer 8.64M, BatchTransfer 8.85M. The quickstart's `-gas-wanted 20000000` covers the largest with ~60% headroom.
-- **Deployment:** `grc1155/v0` is `live` on Onyx — addpkg at height 1,402,513, tx `rub+pZWMnmS0w+i1ZmvA/uoAmnI8kxOBHFIw2J+6LCw=`, gas used 147,439,491, approved by the testnet approver about an hour after submission. `forge/v0` was submitted at height 1,408,069 (tx `xp3IcT1yvnm/+Xlu86IaMh98vRQit+TWMCmJ21FIzc8=`, gas used 37,861,420) and went `live` about an hour after submission. A `hello` realm in this namespace has reported `live` since height 1,397,552.
+- **Gameplay gas** (measured on local gnodev against `forge/v1`, `GAS USED` from `gnokey maketx call`): Gather 8.75M–9.88M, Craft ingot 11.03M, Craft sword 12.39M, Transfer 8.67M, SetApprovalForAll 7.19M, delegated TransferFrom 9.14M. The quickstart's `-gas-wanted 20000000` covers the largest with ~60% headroom.
+- **Deployment:** `grc1155/v0` is `live` on Onyx — addpkg at height 1,402,513, tx `rub+pZWMnmS0w+i1ZmvA/uoAmnI8kxOBHFIw2J+6LCw=`, gas used 147,439,491, approved by the testnet approver about an hour after submission; all `.gno` files in `grc1155/v0/` match on-chain byte-for-byte. `forge/v0` was submitted at height 1,408,069 (tx `xp3IcT1yvnm/+Xlu86IaMh98vRQit+TWMCmJ21FIzc8=`, gas used 37,861,420) and went `live` about an hour after submission. `forge/v1` is verified locally and ready to deploy via `make deploy-forge`. A `hello` realm in this namespace has reported `live` since height 1,397,552.
 
 ---
 
@@ -189,8 +190,9 @@ tavern-forge/
 ├── Makefile                      # fmt / fmt-check / lint / test / dev / demo / deploy-* / status / poll
 ├── gnowork.toml                  # gno workspace root
 ├── .gitignore
+├── docs/assets/                  # logo and brand assets
 ├── grc1155/v0/                   # p/.../grc1155/v0 — the library (live on Onyx)
-│   ├── README.md
+│   ├── README.md                 # IGRC1155 comparison, #6202 answers, HoldingsAfter guide
 │   ├── gnomod.toml
 │   ├── types.gno                 # Teller, Extension, Token, PrivateLedger, errors, limits
 │   ├── token.gno                 # NewToken, reads, Mint/Burn/Transfer, URI, events
@@ -207,20 +209,33 @@ tavern-forge/
 ├── grc1155testhome/              # test-only "home" realm for the attack filetests (never deployed)
 │   ├── gnomod.toml
 │   └── grc1155testhome.gno
-├── forge/v0/                     # r/.../forge/v0 — Tavern Forge demo realm
+├── forge/v0/                     # r/.../forge/v0 — initial deployed realm (preserved unmodified)
 │   ├── gnomod.toml
-│   ├── forge.gno                 # Gather, Craft, Transfer, BatchTransfer, SetApprovalForAll, renown
-│   ├── render.gno                # home, item/<id>, inv/<address> pages
+│   ├── forge.gno
+│   ├── render.gno
 │   └── forge_test.gno
+├── forge/v1/                     # r/.../forge/v1 — fixed Craft links, TransferFrom, Token() getter
+│   ├── gnomod.toml
+│   ├── forge.gno                 # Gather, Craft, Transfer*, BatchTransfer*, SetApprovalForAll, Token, RenownOf
+│   ├── render.gno                # home, item/<id>, inv/<address> pages (&recipeID= links)
+│   ├── forge_test.gno
+│   └── filetests/
+│       └── delegated_realm_filetest.gno
+├── examples/tavern-tickets/      # minimal copy-paste starter realm importing grc1155/v0
+│   ├── README.md
+│   ├── gnomod.toml
+│   ├── tickets.gno
+│   └── tickets_test.gno
 ├── hello/                        # namespace deployment smoke test (live on Onyx)
 │   ├── gnomod.toml
 │   ├── hello.gno
 │   └── hello_test.gno
 ├── scripts/
 │   ├── deploy.sh                 # deploy one package dir to Onyx
-│   ├── status.sh                 # print live | inert | absent for hello, grc1155, forge
+│   ├── status.sh                 # print live | inert | absent for hello, grc1155, forge/v0, forge/v1
 │   ├── poll_pkg.sh               # polls vm/qpkgmeta_json until a package leaves "inert"
-│   └── demo-local.sh             # scripted Gather → Craft → Transfer demo on local gnodev
+│   ├── seed-onchain.sh           # seeds Gather -> Craft -> Transfer on Onyx
+│   └── demo-local.sh             # scripted Gather -> Craft -> Transfer -> TransferFrom on local gnodev
 ```
 
 ---
@@ -254,7 +269,7 @@ Deploy to Onyx. Fund the key first at <https://faucet.gno.land> (choose Onyx). `
 
 ```sh
 make deploy-lib   KEY=mykey   # scripts/deploy.sh → gno.land/p/g1j9c3…/grc1155/v0
-make deploy-forge KEY=mykey   # scripts/deploy.sh → gno.land/r/g1j9c3…/forge/v0 (after the lib is live)
+make deploy-forge KEY=mykey   # scripts/deploy.sh → gno.land/r/g1j9c3…/forge/v1 (after the lib is live)
 make status                   # scripts/status.sh → package status on Onyx (inert / live)
 make poll PKG=<pkgpath>       # scripts/poll_pkg.sh → logs status to poll.log until it leaves inert
 ```

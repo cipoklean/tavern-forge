@@ -1,0 +1,4 @@
+# Replace with your own namespace before deploying to Onyx or mainnet:
+#   module = "gno.land/r/<your-g1-address>/tickets/v0"
+module = "gno.land/r/demo/taverntickets/v0"
+gno = "0.9"

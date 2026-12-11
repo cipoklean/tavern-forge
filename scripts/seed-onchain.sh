@@ -4,15 +4,16 @@
 # Seeds the live forge on Onyx: Gather twice, craft an ingot then a sword,
 # transfer 1 wood to the recipient. Prompts for the KEY password on each call.
 #
-# Env overrides: KEY (default dev), COOLDOWN_WAIT (default 40s).
+# Env overrides: KEY (default dev), COOLDOWN_WAIT (default 40s), FORGE_VER (default v1).
 set -euo pipefail
 
 KEY="${KEY:-dev}"
 COOLDOWN_WAIT="${COOLDOWN_WAIT:-40}"
-F="gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0"
+FORGE_VER="${FORGE_VER:-v1}"
+F="gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/$FORGE_VER"
 REMOTE="https://rpc.onyx.testnets.gno.land:443"
 CHAIN_ID="onyx-1"
-GNOWEB="https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/v0"
+GNOWEB="https://latest.testnets.gno.land/r/g1j9c3manpp89kdyhjjqqyugty70kjy5w4sw9y0m/forge/$FORGE_VER"
 
 die() { printf 'seed: error: %s\n' "$*" >&2; exit 1; }
 

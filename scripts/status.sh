@@ -2,7 +2,7 @@
 # Print the on-chain status (live | inert | absent) of Gno packages on onyx-1.
 #
 # usage: scripts/status.sh [pkgpath...]
-#   default paths: hello, grc1155/v0, forge/v0 under the project namespace.
+#   default paths: hello, grc1155/v0, forge/v0, forge/v1 under the project namespace.
 #
 # Environment overrides:
 #   REMOTE  RPC endpoint   (default: https://rpc.onyx.testnets.gno.land:443)
@@ -19,7 +19,8 @@ if [ $# -eq 0 ]; then
   set -- \
     "gno.land/r/$NS/hello" \
     "gno.land/p/$NS/grc1155/v0" \
-    "gno.land/r/$NS/forge/v0"
+    "gno.land/r/$NS/forge/v0" \
+    "gno.land/r/$NS/forge/v1"
 fi
 
 rc=0
